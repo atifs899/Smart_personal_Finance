@@ -24,12 +24,12 @@ Codex updates the **Test cases** and **Status** columns at the end of every phas
 | Req | Description | How it is met | Evidence (module / test) | Phase | Status |
 |---|---|---|---|---|---|
 | NFR-01 | Usability | Defaults, inline validation, confirm delete | `pages/*`, UI smoke tests, manual checklist | 6 | Planned |
-| NFR-02 | Maintainability | Layering rules in AGENTS.md §3 | package structure; layering check | 0–8 | Planned |
+| NFR-02 | Maintainability | Layering rules in AGENTS.md §3 | Phase 0 finance package skeleton and shared settings, clock and errors. Unit evidence includes `test_settings_defaults_match_prd`, `test_today_local_calendar_returns_date` and `test_errors_domain_failure_caught_by_base`. | 0–8 | Phase 0 done; final layering audit pending |
 | NFR-03 | Modularity | One service per concern | `finance/services/*` | 2–5 | Planned |
 | NFR-04 | Reliability | Central validation, boundary tests | `domain/money.py`, `domain/periods.py`, unit tests | 1–4 | Planned |
 | NFR-05 | Data integrity | FKs, CHECKs, unique indexes, DB transactions | `db/schema.sql`, schema + rollback tests | 1, 2 | Planned |
 | NFR-06 | Portability | README clean-machine steps | `README.md`, fresh-clone audit | 8 | Planned |
-| NFR-07 | Traceability | This file | `docs/TRACEABILITY.md` | 0–8 | Planned |
+| NFR-07 | Traceability | This file | [Phase 0 summary](phases/PHASE-0-SUMMARY.md) links bootstrap work to test files and local results. | 0–8 | Phase 0 done; subsequent phases pending |
 | NFR-08 | Privacy | `user_id` filters, `NotFoundError`, scoped export | ownership tests in every service | 1–5 | Planned |
 
 ## Business rules

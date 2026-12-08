@@ -17,6 +17,8 @@ python -m pip install -r requirements-dev.txt
 Copy-Item .env.example .env
 ```
 
+If PowerShell blocks activation scripts, open Command Prompt in the project root and run `call .venv\Scripts\activate.bat`. Run the checks below in that same window.
+
 ## Set up on Linux or macOS
 
 ```sh
