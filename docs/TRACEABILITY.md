@@ -9,8 +9,8 @@ Codex updates the **Test cases** and **Status** columns at the end of every phas
 |---|---|---|---|---|---|---|
 | FR-01 | Account management | §6 FR-01, BR-15, §8 | `services/auth_service.py`, `security/passwords.py`, `repositories/user_repo.py` | _filled by Codex_ | 2 | Planned |
 | FR-02 | JWT authentication | §8, BR-16 | `security/jwt_tokens.py`, `security/authorization.py` | _filled by Codex_ | 2 | Planned |
-| FR-03 | Transaction management | §6 FR-03, BR-01..03 | `services/transaction_service.py`, `repositories/transaction_repo.py`, `domain/money.py` | _filled by Codex_ | 1, 3 | Planned |
-| FR-04 | Category management | §6 FR-04, BR-04, BR-05, §4 composite FK | `services/category_service.py`, `repositories/category_repo.py`, `db/schema.sql` | _filled by Codex_ | 1, 3 | Planned |
+| FR-03 | Transaction management | §6 FR-03, BR-01..03 | `services/transaction_service.py`, `repositories/transaction_repo.py`, `domain/money.py` | `test_transaction_crud_scoped_to_owner`, `test_transaction_filters_and_aggregates_owner_scoped` | 1, 3 | Phase 1 done; service pending |
+| FR-04 | Category management | §6 FR-04, BR-04, BR-05, §4 composite FK | `services/category_service.py`, `repositories/category_repo.py`, `db/schema.sql` | `test_category_crud_scoped_to_owner`, `test_category_in_use_delete_restricted` | 1, 3 | Phase 1 done; service pending |
 | FR-05 | Budget management | §6 FR-05, BR-09 | `services/budget_service.py`, `repositories/budget_repo.py` | _filled by Codex_ | 4 | Planned |
 | FR-06 | Financial calculations | BR-07, BR-08 | `domain/periods.py`, `domain/summary_calc.py`, `services/summary_service.py` | _filled by Codex_ | 4 | Planned |
 | FR-07 | Budget monitoring | BR-10, BR-11 | `domain/budget_calc.py`, `services/budget_service.py` | _filled by Codex_ | 4 | Planned |
@@ -26,22 +26,22 @@ Codex updates the **Test cases** and **Status** columns at the end of every phas
 | NFR-01 | Usability | Defaults, inline validation, confirm delete | `pages/*`, UI smoke tests, manual checklist | 6 | Planned |
 | NFR-02 | Maintainability | Layering rules in AGENTS.md §3 | Phase 0 finance package skeleton and shared settings, clock and errors. Unit evidence includes `test_settings_defaults_match_prd`, `test_today_local_calendar_returns_date` and `test_errors_domain_failure_caught_by_base`. | 0–8 | Phase 0 done; final layering audit pending |
 | NFR-03 | Modularity | One service per concern | `finance/services/*` | 2–5 | Planned |
-| NFR-04 | Reliability | Central validation, boundary tests | `domain/money.py`, `domain/periods.py`, unit tests | 1–4 | Planned |
-| NFR-05 | Data integrity | FKs, CHECKs, unique indexes, DB transactions | `db/schema.sql`, schema + rollback tests | 1, 2 | Planned |
+| NFR-04 | Reliability | Central validation, boundary tests | `test_amount_invalid_rejected`, `test_transaction_date_boundaries_enforced` | 1–4 | Phase 1 validation done; later rules pending |
+| NFR-05 | Data integrity | FKs, CHECKs, unique indexes, DB transactions | `test_schema_invalid_row_rejected`, `test_transaction_failure_rolls_back` | 1, 2 | Phase 1 done; registration rollback pending |
 | NFR-06 | Portability | README clean-machine steps | `README.md`, fresh-clone audit | 8 | Planned |
 | NFR-07 | Traceability | This file | [Phase 0 summary](phases/PHASE-0-SUMMARY.md) links bootstrap work to test files and local results. | 0–8 | Phase 0 done; subsequent phases pending |
-| NFR-08 | Privacy | `user_id` filters, `NotFoundError`, scoped export | ownership tests in every service | 1–5 | Planned |
+| NFR-08 | Privacy | `user_id` filters, `NotFoundError`, scoped export | `test_budget_crud_scoped_to_owner`, `test_transaction_filters_and_aggregates_owner_scoped` | 1–5 | Repository isolation tested; service and export checks pending |
 
 ## Business rules
 
 | Rule | Module | Test case(s) | Status |
 |---|---|---|---|
-| BR-01 Amount | `domain/money.py` | _filled by Codex_ | Planned |
-| BR-02 Dates | `domain/periods.py` | _filled by Codex_ | Planned |
+| BR-01 Amount | `domain/money.py` | `test_amount_valid_round_trips`, `test_amount_invalid_rejected`, `test_to_minor_fractional_cent_rejected` | Done |
+| BR-02 Dates | `domain/periods.py` | `test_date_invalid_rejected`, `test_transaction_date_boundaries_enforced` | Done |
 | BR-03 Type match | `services/transaction_service.py` | _filled by Codex_ | Planned |
 | BR-04/05 Categories | `services/category_service.py` | _filled by Codex_ | Planned |
-| BR-06 Ownership | all repositories/services | _filled by Codex_ | Planned |
-| BR-07 Periods | `domain/periods.py` | _filled by Codex_ | Planned |
+| BR-06 Ownership | all repositories/services | `test_category_crud_scoped_to_owner`, `test_transaction_crud_scoped_to_owner`, `test_budget_crud_scoped_to_owner` | Repository scope done; service checks pending |
+| BR-07 Periods | `domain/periods.py` | `test_week_year_rollover_inclusive`, `test_month_february_correct_bounds`, `test_custom_period_single_day_and_reversed_bounds_checked` | Done |
 | BR-08 Summary | `domain/summary_calc.py` | _filled by Codex_ | Planned |
 | BR-09 Budgets | `services/budget_service.py` | _filled by Codex_ | Planned |
 | BR-10 Utilization | `domain/budget_calc.py` | _filled by Codex_ | Planned |
