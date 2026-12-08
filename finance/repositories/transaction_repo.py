@@ -115,20 +115,25 @@ def list_for_user(
     user_id: int,
     *,
     period: Period | None = None,
+    start: date | None = None,
+    end: date | None = None,
     txn_type: TxnType | None = None,
     category_id: int | None = None,
 ) -> list[Transaction]:
     """List matching transactions in descending date and id order (FR-03)."""
+    start_date = period.start if period is not None else start
+    end_date = period.end if period is not None else end
     rows = conn.execute(
         """SELECT * FROM transactions WHERE user_id = :owner
-           AND (:start IS NULL OR txn_date BETWEEN :start AND :end)
+           AND (:start IS NULL OR txn_date >= :start)
+           AND (:end IS NULL OR txn_date <= :end)
            AND (:kind IS NULL OR type = :kind)
            AND (:category IS NULL OR category_id = :category)
            ORDER BY txn_date DESC, id DESC""",
         {
             "owner": user_id,
-            "start": period.start.isoformat() if period else None,
-            "end": period.end.isoformat() if period else None,
+            "start": start_date.isoformat() if start_date else None,
+            "end": end_date.isoformat() if end_date else None,
             "kind": txn_type,
             "category": category_id,
         },

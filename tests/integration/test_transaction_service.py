@@ -14,6 +14,7 @@ from finance.services.transaction_service import (
     create_transaction,
     delete_transaction,
     get_transaction,
+    list_transactions,
     update_transaction,
 )
 
@@ -300,3 +301,61 @@ def test_transaction_service_cross_user_isolation_and_unchanged_row(
         )
     assert str(cross_update_err.value) == str(missing_update_cat_err.value)
     assert get_transaction(ctx_a, conn, txn_a.id) == txn_a
+
+
+def test_transaction_service_list_filters_ordering_and_isolation(
+    conn: sqlite3.Connection, settings: Settings, stamp: datetime
+) -> None:
+    """Filter independently/combined with inclusive dates, desc ordering, and owner isolation."""
+    ctx_a = _auth_context(conn, settings, "Ayesha", stamp)
+    ctx_b = _auth_context(conn, settings, "Bilal", stamp)
+    food_a = _category_id(ctx_a, conn, "Food")
+    rent_a = _category_id(ctx_a, conn, "Rent")
+    salary_a = _category_id(ctx_a, conn, "Salary")
+    food_b = _category_id(ctx_b, conn, "Food")
+    today = date(2026, 1, 20)
+
+    assert list_transactions(ctx_a, conn) == []
+
+    t1 = create_transaction(
+        ctx_a, conn, food_a, TxnType.EXPENSE, "10.00", date(2026, 1, 5), today=today, now=stamp
+    )
+    t2 = create_transaction(
+        ctx_a, conn, food_a, TxnType.EXPENSE, "20.00", date(2026, 1, 10), today=today, now=stamp
+    )
+    t3 = create_transaction(
+        ctx_a, conn, rent_a, TxnType.EXPENSE, "30.00", date(2026, 1, 10), today=today, now=stamp
+    )
+    t4 = create_transaction(
+        ctx_a, conn, salary_a, TxnType.INCOME, "100.00", date(2026, 1, 15), today=today, now=stamp
+    )
+    create_transaction(
+        ctx_b, conn, food_b, TxnType.EXPENSE, "99.00", date(2026, 1, 10), today=today, now=stamp
+    )
+
+    # Default list: User B excluded, sorted by date desc then id desc on equal dates.
+    assert list_transactions(ctx_a, conn) == [t4, t3, t2, t1]
+
+    # Individual filters and inclusive start/end bounds.
+    assert list_transactions(ctx_a, conn, start=date(2026, 1, 10)) == [t4, t3, t2]
+    assert list_transactions(ctx_a, conn, end=date(2026, 1, 10)) == [t3, t2, t1]
+    assert list_transactions(ctx_a, conn, start=date(2026, 1, 10), end=date(2026, 1, 10)) == [
+        t3,
+        t2,
+    ]
+    assert list_transactions(ctx_a, conn, type=TxnType.INCOME) == [t4]
+    assert list_transactions(ctx_a, conn, category_id=food_a) == [t2, t1]
+
+    # Combined filters and empty results.
+    assert list_transactions(
+        ctx_a,
+        conn,
+        start=date(2026, 1, 6),
+        end=date(2026, 1, 15),
+        type=TxnType.EXPENSE,
+        category_id=food_a,
+    ) == [t2]
+    assert list_transactions(ctx_a, conn, start=date(2026, 2, 1)) == []
+    assert list_transactions(ctx_a, conn, category_id=food_b) == []
+    with pytest.raises(ValidationError):
+        list_transactions(ctx_a, conn, start=date(2026, 1, 15), end=date(2026, 1, 10))

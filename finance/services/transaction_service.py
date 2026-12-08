@@ -6,7 +6,7 @@ from sqlite3 import Connection
 from finance import clock
 from finance.db.errors import database_operation
 from finance.domain.money import parse_amount, to_minor
-from finance.domain.periods import transaction_date
+from finance.domain.periods import parse_date, transaction_date
 from finance.errors import NotFoundError, ValidationError
 from finance.models.enums import TxnType
 from finance.models.records import Category, Transaction
@@ -141,3 +141,28 @@ def delete_transaction(ctx: AuthContext, conn: Connection, txn_id: int) -> None:
         deleted = transaction_repo.delete(conn, ctx.user_id, txn_id)
     if deleted == 0:
         raise NotFoundError(_TXN_NOT_FOUND)
+
+
+def list_transactions(
+    ctx: AuthContext,
+    conn: Connection,
+    start: date | str | None = None,
+    end: date | str | None = None,
+    type: TxnType | None = None,
+    category_id: int | None = None,
+) -> list[Transaction]:
+    """List owned transactions filtered by date bounds, type and category (FR-03, BR-06)."""
+    start_date = parse_date(start) if start is not None else None
+    end_date = parse_date(end) if end is not None else None
+    if start_date is not None and end_date is not None and start_date > end_date:
+        raise ValidationError("Start date must be on or before end date.", "period")
+    valid_type = _validate_type(type) if type is not None else None
+    with database_operation():
+        return transaction_repo.list_for_user(
+            conn,
+            ctx.user_id,
+            start=start_date,
+            end=end_date,
+            txn_type=valid_type,
+            category_id=category_id,
+        )
