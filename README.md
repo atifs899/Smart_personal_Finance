@@ -1,58 +1,99 @@
-# Smart Personal Finance and Expense Management System
+# Smart Personal Finance
 
-An offline, multi-user finance project for the SZABIST Larkana hackathon. The planned Streamlit dashboard lets students track fictional income, expenses, budgets and savings on one computer. Phase 0 provides settings, clocks, shared errors and the test environment. The UI comes in Phase 6.
+A local, offline, multi-user finance app built for the SZABIST Larkana hackathon. It uses fictional data only and stores accounts, transactions, and budgets in SQLite.
 
-## Stack
+## Features
 
-Python 3.11+, Streamlit, SQLite (Python standard library), PyJWT and bcrypt. Charts use Streamlit with pandas. Development tools are Ruff, pytest and pytest-cov.
+- Register, sign in, and sign out with JWT-backed sessions.
+- Record and filter income and expenses; manage categories.
+- Review monthly summaries, recent transactions, and budget warnings.
+- Create and track monthly and weekly budgets and savings targets.
+- Explore category spending and monthly trends; export transactions to CSV.
+- Load two fictional demo accounts and a deterministic sample dataset.
 
-## Set up on Windows
+## Architecture
 
-From the project root in PowerShell, run these commands once.
+```mermaid
+flowchart LR
+    Browser --> Streamlit[Streamlit app and pages]
+    Streamlit --> Services[Finance services]
+    Services --> Domain[Pure finance rules]
+    Services --> Repositories[SQLite repositories]
+    Repositories --> SQLite[(Local SQLite database)]
+```
+
+## Prerequisites
+
+- Python 3.11 or newer.
+- PowerShell on Windows, or a POSIX shell on macOS/Linux.
+
+## Setup and run — Windows PowerShell
+
+From the project root:
 
 ```powershell
-py -m venv .venv
+py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 Copy-Item .env.example .env
 ```
 
-If PowerShell blocks activation scripts, open Command Prompt in the project root and run `call .venv\Scripts\activate.bat`. Run the checks below in that same window.
-
-## Set up on Linux or macOS
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-cp .env.example .env
-```
-
-Settings come from the process environment. Before running application code, replace the example JWT secret in your private `.env` file with a random value at least 32 characters long. To load the simple `NAME=value` entries from that file into the current shell, run the command for your platform.
+Replace `JWT_SECRET` in `.env` with a random value of at least 32 characters. Load the settings into this PowerShell session, then select the demo database:
 
 ```powershell
 Get-Content .env | Where-Object { $_ -match '^[A-Z_]+=' } | ForEach-Object {
     $name, $value = $_ -split '=', 2
     [Environment]::SetEnvironmentVariable($name, $value, 'Process')
 }
+$env:FINANCE_DB_PATH = "data/demo.db"
+python -m scripts.seed_demo
+streamlit run app.py
 ```
+
+Run tests with `pytest -q`. For the complete local checks, run `ruff format .`, `ruff check . --fix`, then `pytest -q`.
+
+## Setup and run — macOS/Linux
+
+From the project root:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+cp .env.example .env
+```
+
+Replace `JWT_SECRET` in `.env` with a random value of at least 32 characters, then load the settings and seed the demo database:
 
 ```sh
 set -a
 . ./.env
 set +a
+export FINANCE_DB_PATH=data/demo.db
+python -m scripts.seed_demo
+streamlit run app.py
 ```
 
-## Run the checks
+Run tests with `pytest -q`. For the complete local checks, run `ruff format .`, `ruff check . --fix`, then `pytest -q`.
 
-Activate the virtual environment in each new shell. Tests supply their own settings and use temporary paths.
+## Demo credentials — FICTIONAL / DEMO ONLY
 
-```sh
-ruff check .
-ruff format --check .
-pytest -q
-pytest --cov=finance --cov-report=term-missing --cov-report=xml --junitxml=test-results.xml
-python -c "import finance"
-```
+Both demo users share the fictional password `DemoFinance42!`.
 
-Project documentation to be completed in Phase 8.
+- `demo_ayesha` — `ayesha@example.test`
+- `demo_bilal` — `bilal@example.test`
+
+The seed command rebuilds `data/demo.db`; run it again to restore the original sample data.
+
+## Limitations
+
+- One local calendar/time zone and one display currency; there is no currency conversion.
+- Logout clears this browser session only; a copied token remains valid until it expires.
+- There is no login rate limiting.
+- The app has one user role and does not support account deletion or password reset.
+- This project does not connect to banks, payment gateways, or external financial services.
+
+## CI evidence
+
+- Green CI run on `main`: `<add run URL>`
+- Deliberately failing throw-away branch/PR run: `<add run URL>`

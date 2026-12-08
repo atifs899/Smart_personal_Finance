@@ -16,7 +16,7 @@ Codex updates the **Test cases** and **Status** columns at the end of every phas
 | FR-07 | Budget monitoring | BR-10, BR-11 | `domain/budget_calc.py`, `services/budget_service.py`, `pages/1_Dashboard.py`, `pages/3_Budgets.py` | `test_budget_status_uses_owned_expenses_and_savings` | 4, 6 | Done |
 | FR-08 | Spending analytics | BR-12 | `services/analytics_service.py`, `pages/4_Analytics.py` | `test_analytics_and_export_only_include_authenticated_owner` | 5, 6 | Done |
 | FR-09 | Recurring transactions (optional) | BR-14 | `services/recurring_service.py` | _filled by Codex_ | 9 | Planned |
-| FR-10 | Multi-user dashboard | §9 | `app.py`, `pages/*`, `ui_helpers/session.py` | `test_register_then_login_sets_session_token`, `test_page_without_token_shows_login_prompt_and_no_data` | 6 | Done |
+| FR-10 | Multi-user dashboard | §9, §10 | `app.py`, `pages/*`, `ui_helpers/session.py`, `scripts/seed_demo.py` | `test_register_then_login_sets_session_token`, `test_page_without_token_shows_login_prompt_and_no_data`, `test_seed_demo_twice_rebuilds_expected_dataset` | 6, 7 | Done |
 | FR-11 | Export and reports | BR-13 | `services/report_service.py`, `pages/4_Analytics.py` | `test_analytics_and_export_only_include_authenticated_owner` | 5, 6 | CSV export done; separate reports page pending |
 
 ## Non-functional requirements
@@ -29,7 +29,7 @@ Codex updates the **Test cases** and **Status** columns at the end of every phas
 | NFR-04 | Reliability | Central validation, boundary tests | `test_amount_invalid_rejected`, `test_transaction_date_boundaries_enforced` | 1–4 | Phase 1 validation done; later rules pending |
 | NFR-05 | Data integrity | FKs, CHECKs, unique indexes, DB transactions | `test_schema_invalid_row_rejected`, `test_transaction_failure_rolls_back` | 1, 2 | Phase 1 done; registration rollback pending |
 | NFR-06 | Portability | README clean-machine steps | `README.md`, fresh-clone audit | 8 | Planned |
-| NFR-07 | Traceability | This file | Phase summaries link implementation to test files and local results. | 0–8 | Phases 0–3 and 6 documented; remaining phases pending |
+| NFR-07 | Traceability | This file | Phase summaries link implementation to test files and local results. | 0–8 | Phases 0–3 and 6–8 documented; phases 4–5 pending |
 | NFR-08 | Privacy | `user_id` filters, `NotFoundError`, scoped export | `test_budget_service_cross_user_isolation`, `test_transaction_service_list_filters_ordering_and_isolation`, `test_protected_categories_two_users_isolated`, `test_analytics_and_export_only_include_authenticated_owner` | 1–6 | Done |
 
 ## Business rules
