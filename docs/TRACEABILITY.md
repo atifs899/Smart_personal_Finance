@@ -7,8 +7,8 @@ Codex updates the **Test cases** and **Status** columns at the end of every phas
 
 | Req | Description | Design element (PRD) | Module(s) | Test case(s) | Phase | Status |
 |---|---|---|---|---|---|---|
-| FR-01 | Account management | §6 FR-01, BR-15, §8 | `services/auth_service.py`, `security/passwords.py`, `repositories/user_repo.py` | _filled by Codex_ | 2 | Planned |
-| FR-02 | JWT authentication | §8, BR-16 | `security/jwt_tokens.py`, `security/authorization.py` | _filled by Codex_ | 2 | Planned |
+| FR-01 | Account management | §6 FR-01, BR-15, §8 | `services/auth_service.py`, `security/passwords.py`, `repositories/user_repo.py` | `test_register_valid_defaults_and_login_round_trip`, `test_registration_duplicate_atomic_conflict`, `test_registration_category_failure_rolls_back`, `test_login_unknown_and_wrong_password_same_failure` | 2 | Registration and login done; UI logout pending in Phase 6 |
+| FR-02 | JWT authentication | §8, BR-16 | `security/jwt_tokens.py`, `security/authorization.py` | `test_jwt_clock_boundaries_enforced`, `test_jwt_required_claim_missing_rejected`, `test_authenticate_deleted_user_invalid_session`, `test_protected_categories_invalid_session_stops_query` | 2 | Done |
 | FR-03 | Transaction management | §6 FR-03, BR-01..03 | `services/transaction_service.py`, `repositories/transaction_repo.py`, `domain/money.py` | `test_transaction_crud_scoped_to_owner`, `test_transaction_filters_and_aggregates_owner_scoped` | 1, 3 | Phase 1 done; service pending |
 | FR-04 | Category management | §6 FR-04, BR-04, BR-05, §4 composite FK | `services/category_service.py`, `repositories/category_repo.py`, `db/schema.sql` | `test_category_crud_scoped_to_owner`, `test_category_in_use_delete_restricted` | 1, 3 | Phase 1 done; service pending |
 | FR-05 | Budget management | §6 FR-05, BR-09 | `services/budget_service.py`, `repositories/budget_repo.py` | _filled by Codex_ | 4 | Planned |
@@ -30,7 +30,7 @@ Codex updates the **Test cases** and **Status** columns at the end of every phas
 | NFR-05 | Data integrity | FKs, CHECKs, unique indexes, DB transactions | `test_schema_invalid_row_rejected`, `test_transaction_failure_rolls_back` | 1, 2 | Phase 1 done; registration rollback pending |
 | NFR-06 | Portability | README clean-machine steps | `README.md`, fresh-clone audit | 8 | Planned |
 | NFR-07 | Traceability | This file | [Phase 0 summary](phases/PHASE-0-SUMMARY.md) links bootstrap work to test files and local results. | 0–8 | Phase 0 done; subsequent phases pending |
-| NFR-08 | Privacy | `user_id` filters, `NotFoundError`, scoped export | `test_budget_crud_scoped_to_owner`, `test_transaction_filters_and_aggregates_owner_scoped` | 1–5 | Repository isolation tested; service and export checks pending |
+| NFR-08 | Privacy | `user_id` filters, `NotFoundError`, scoped export | `test_budget_crud_scoped_to_owner`, `test_transaction_filters_and_aggregates_owner_scoped`, `test_protected_categories_two_users_isolated`, `test_login_unknown_and_wrong_password_same_failure` | 1–5 | Repositories and authenticated category reads tested; later services and exports pending |
 
 ## Business rules
 
@@ -39,7 +39,8 @@ Codex updates the **Test cases** and **Status** columns at the end of every phas
 | BR-01 Amount | `domain/money.py` | `test_amount_valid_round_trips`, `test_amount_invalid_rejected`, `test_to_minor_fractional_cent_rejected` | Done |
 | BR-02 Dates | `domain/periods.py` | `test_date_invalid_rejected`, `test_transaction_date_boundaries_enforced` | Done |
 | BR-03 Type match | `services/transaction_service.py` | _filled by Codex_ | Planned |
-| BR-04/05 Categories | `services/category_service.py` | _filled by Codex_ | Planned |
+| BR-04 Categories | `services/category_service.py` | _filled by Codex_ | Planned |
+| BR-05 Default categories | `services/auth_service.py` | `test_register_valid_defaults_and_login_round_trip`, `test_registration_category_failure_rolls_back` | Done |
 | BR-06 Ownership | all repositories/services | `test_category_crud_scoped_to_owner`, `test_transaction_crud_scoped_to_owner`, `test_budget_crud_scoped_to_owner` | Repository scope done; service checks pending |
 | BR-07 Periods | `domain/periods.py` | `test_week_year_rollover_inclusive`, `test_month_february_correct_bounds`, `test_custom_period_single_day_and_reversed_bounds_checked` | Done |
 | BR-08 Summary | `domain/summary_calc.py` | _filled by Codex_ | Planned |
@@ -48,5 +49,5 @@ Codex updates the **Test cases** and **Status** columns at the end of every phas
 | BR-11 Savings progress | `domain/budget_calc.py` | _filled by Codex_ | Planned |
 | BR-12 Analytics | `services/analytics_service.py` | _filled by Codex_ | Planned |
 | BR-13 Export | `services/report_service.py` | _filled by Codex_ | Planned |
-| BR-15 Accounts | `services/auth_service.py` | _filled by Codex_ | Planned |
-| BR-16 JWT | `security/jwt_tokens.py` | _filled by Codex_ | Planned |
+| BR-15 Accounts | `domain/accounts.py`, `security/passwords.py`, `services/auth_service.py` | `test_identity_username_limits_accepted`, `test_identity_invalid_email_reports_field`, `test_password_byte_limit_enforced`, `test_registration_duplicate_atomic_conflict` | Done |
+| BR-16 JWT | `security/jwt_tokens.py` | `test_jwt_issued_claims_match_contract`, `test_jwt_wrong_algorithm_rejected`, `test_jwt_modified_payload_and_wrong_key_rejected`, `test_jwt_invalid_claim_rejected` | Done |
