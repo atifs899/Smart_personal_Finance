@@ -7,6 +7,7 @@ from streamlit.testing.v1 import AppTest
 
 pytestmark = pytest.mark.integration
 APP_FILE = Path(__file__).parents[2] / "app.py"
+PAGE_FILES = tuple((APP_FILE.parent / "pages").glob("[1-9]_*.py"))
 
 
 def test_app_loads_without_exception() -> None:
@@ -34,3 +35,13 @@ def test_register_then_login_sets_session_token() -> None:
     assert "token" in app.session_state
     assert isinstance(app.session_state["token"], str)
     assert set(app.session_state).issuperset({"token"})
+
+
+@pytest.mark.parametrize("page_file", PAGE_FILES, ids=lambda path: path.name)
+def test_page_without_token_shows_login_prompt_and_no_data(page_file: Path) -> None:
+    """Protected pages stop before querying or displaying financial data."""
+    app = AppTest.from_file(str(page_file)).run()
+
+    assert not app.exception
+    assert any("Please sign in to continue." in element.value for element in app.error)
+    assert not app.dataframe
