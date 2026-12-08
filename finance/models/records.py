@@ -19,6 +19,17 @@ class User:
 
 
 @dataclass(frozen=True)
+class PublicUser:
+    """Account fields safe to return after registration or login (FR-01)."""
+
+    id: int
+    username: str
+    email: str
+    role: str
+    created_at: datetime
+
+
+@dataclass(frozen=True)
 class Category:
     """Persisted category record (PRD §4)."""
 
