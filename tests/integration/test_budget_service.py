@@ -1,21 +1,24 @@
 import sqlite3
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 
 import pytest
 
 from finance.config import Settings
 from finance.errors import ConflictError, NotFoundError, ValidationError
-from finance.models.enums import PeriodType
+from finance.models.enums import PeriodType, TxnType
 from finance.security.authorization import AuthContext
 from finance.services.auth_service import authenticate, login, register
 from finance.services.budget_service import (
     create_budget,
     delete_budget,
     get_budget,
+    get_budget_status,
     list_budgets,
     update_budget,
 )
 from finance.services.category_service import list_categories
+from finance.services.transaction_service import create_transaction
 
 pytestmark = pytest.mark.integration
 PASSWORD = "Fictional42"
@@ -238,3 +241,30 @@ def test_budget_service_cross_user_isolation(
         assert str(foreign_err.value) == str(missing_err.value)
 
     assert get_budget(ctx_a, conn, budget_a.id) == budget_a
+
+
+def test_budget_status_uses_owned_expenses_and_savings(
+    conn: sqlite3.Connection, settings: Settings, stamp: datetime
+) -> None:
+    """Budget status reports period utilization, savings progress and owner scope (BR-10, BR-11)."""
+    ctx_a = _auth_context(conn, settings, "Ayesha", stamp)
+    ctx_b = _auth_context(conn, settings, "Bilal", stamp)
+    categories = list_categories(ctx_a, conn)
+    food_id = next(item.id for item in categories if item.name == "Food")
+    salary_id = next(item.id for item in categories if item.name == "Salary")
+    overall = create_budget(
+        ctx_a, conn, PeriodType.MONTHLY, date(2026, 1, 15), "100.00", savings_target="20.00"
+    )
+    food = create_budget(
+        ctx_a, conn, PeriodType.MONTHLY, date(2026, 1, 15), "100.00", category_id=food_id
+    )
+    create_transaction(ctx_a, conn, food_id, TxnType.EXPENSE, "80.00", date(2026, 1, 10))
+    create_transaction(ctx_a, conn, salary_id, TxnType.INCOME, "90.00", date(2026, 1, 10))
+
+    statuses = get_budget_status(ctx_a, conn, PeriodType.MONTHLY, date(2026, 1, 10))
+    assert [item.budget.id for item in statuses] == [food.id, overall.id]
+    assert statuses[0].spent == Decimal("80.00")
+    assert statuses[0].evaluation.status.value == "WARNING"
+    assert statuses[1].spent == Decimal("80.00")
+    assert statuses[1].savings_progress_pct == Decimal("50.00")
+    assert get_budget_status(ctx_b, conn, PeriodType.MONTHLY, date(2026, 1, 10)) == []

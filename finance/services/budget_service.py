@@ -1,5 +1,6 @@
 """Authenticated budget management (FR-05)."""
 
+from dataclasses import dataclass
 from datetime import date as calendar_date
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -7,17 +8,34 @@ from sqlite3 import Connection
 
 from finance import clock
 from finance.db.errors import database_operation
-from finance.domain.money import MAX_AMOUNT, parse_amount, to_minor
-from finance.domain.periods import budget_period_start, parse_date
+from finance.domain.budget_calc import BudgetEvaluation, evaluate_budget, savings_progress
+from finance.domain.money import MAX_AMOUNT, from_minor, parse_amount, to_minor
+from finance.domain.periods import (
+    budget_period_start,
+    month_period,
+    parse_date,
+    week_period,
+)
 from finance.errors import NotFoundError, ValidationError
 from finance.models.enums import PeriodType, TxnType
 from finance.models.records import Budget
-from finance.repositories import budget_repo, category_repo
+from finance.repositories import budget_repo, category_repo, transaction_repo
 from finance.security.authorization import AuthContext
+from finance.services import summary_service
 
 _BUDGET_NOT_FOUND = "Budget not found."
 _CATEGORY_NOT_FOUND = "Category not found."
 _DUPLICATE_SCOPE = "A budget already exists for that period and category."
+
+
+@dataclass(frozen=True)
+class BudgetStatusReport:
+    """Budget utilization and optional savings progress for one budget (BR-10, BR-11)."""
+
+    budget: Budget
+    spent: Decimal
+    evaluation: BudgetEvaluation
+    savings_progress_pct: Decimal | None
 
 
 def _validate_period_type(period_type: PeriodType) -> PeriodType:
@@ -182,3 +200,54 @@ def delete_budget(ctx: AuthContext, conn: Connection, budget_id: int) -> None:
         deleted = budget_repo.delete(conn, ctx.user_id, budget_id)
     if deleted == 0:
         raise NotFoundError(_BUDGET_NOT_FOUND)
+
+
+def get_budget_status(
+    ctx: AuthContext,
+    conn: Connection,
+    period_type: PeriodType,
+    date: calendar_date | str,
+) -> list[BudgetStatusReport]:
+    """Evaluate owned budgets against expense and savings totals for a selected period (FR-07)."""
+    valid_type = _validate_period_type(period_type)
+    selected_date = parse_date(date)
+    period = (
+        month_period(selected_date)
+        if valid_type == PeriodType.MONTHLY
+        else week_period(selected_date)
+    )
+    budgets = list_budgets(ctx, conn, valid_type, selected_date)
+    if not budgets:
+        return []
+    with database_operation():
+        expenses = transaction_repo.list_for_user(
+            conn,
+            ctx.user_id,
+            start=period.start,
+            end=period.end,
+            txn_type=TxnType.EXPENSE,
+        )
+    total_spent = sum((txn.amount_minor for txn in expenses), 0)
+    savings = summary_service.get_summary(ctx, conn, period).savings
+    spent_by_category: dict[int, int] = {}
+    for txn in expenses:
+        spent_by_category[txn.category_id] = (
+            spent_by_category.get(txn.category_id, 0) + txn.amount_minor
+        )
+    statuses: list[BudgetStatusReport] = []
+    for budget in budgets:
+        spent_minor = (
+            total_spent
+            if budget.category_id is None
+            else spent_by_category.get(budget.category_id, 0)
+        )
+        spent = from_minor(spent_minor)
+        evaluation = evaluate_budget(from_minor(budget.allocated_minor), spent)
+        target = (
+            from_minor(budget.savings_target_minor)
+            if budget.savings_target_minor is not None
+            else None
+        )
+        progress = savings_progress(savings, target)
+        statuses.append(BudgetStatusReport(budget, spent, evaluation, progress))
+    return statuses
