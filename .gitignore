@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.python-version
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+test-results.xml
+
+# Secrets and local config — never commit
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Local databases (generate with scripts/seed_demo.py)
+data/*.db
+data/*.db-journal
+data/*.sqlite*
+
+# Build / submission output
+dist/
+*.zip
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

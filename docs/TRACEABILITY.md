@@ -1,0 +1,52 @@
+# Traceability matrix (NFR-07)
+
+Requirement → design element → implementation module → test cases.
+Codex updates the **Test cases** and **Status** columns at the end of every phase with real test names. Status: `Planned` → `Done`.
+
+## Functional requirements
+
+| Req | Description | Design element (PRD) | Module(s) | Test case(s) | Phase | Status |
+|---|---|---|---|---|---|---|
+| FR-01 | Account management | §6 FR-01, BR-15, §8 | `services/auth_service.py`, `security/passwords.py`, `repositories/user_repo.py` | _filled by Codex_ | 2 | Planned |
+| FR-02 | JWT authentication | §8, BR-16 | `security/jwt_tokens.py`, `security/authorization.py` | _filled by Codex_ | 2 | Planned |
+| FR-03 | Transaction management | §6 FR-03, BR-01..03 | `services/transaction_service.py`, `repositories/transaction_repo.py`, `domain/money.py` | _filled by Codex_ | 1, 3 | Planned |
+| FR-04 | Category management | §6 FR-04, BR-04, BR-05, §4 composite FK | `services/category_service.py`, `repositories/category_repo.py`, `db/schema.sql` | _filled by Codex_ | 1, 3 | Planned |
+| FR-05 | Budget management | §6 FR-05, BR-09 | `services/budget_service.py`, `repositories/budget_repo.py` | _filled by Codex_ | 4 | Planned |
+| FR-06 | Financial calculations | BR-07, BR-08 | `domain/periods.py`, `domain/summary_calc.py`, `services/summary_service.py` | _filled by Codex_ | 4 | Planned |
+| FR-07 | Budget monitoring | BR-10, BR-11 | `domain/budget_calc.py`, `services/budget_service.py` | _filled by Codex_ | 4 | Planned |
+| FR-08 | Spending analytics | BR-12 | `services/analytics_service.py` | _filled by Codex_ | 5 | Planned |
+| FR-09 | Recurring transactions (optional) | BR-14 | `services/recurring_service.py` | _filled by Codex_ | 9 | Planned |
+| FR-10 | Multi-user dashboard | §9 | `app.py`, `pages/*`, `ui_helpers/session.py` | _filled by Codex_ | 6 | Planned |
+| FR-11 | Export and reports | BR-13 | `services/report_service.py` | _filled by Codex_ | 5 | Planned |
+
+## Non-functional requirements
+
+| Req | Description | How it is met | Evidence (module / test) | Phase | Status |
+|---|---|---|---|---|---|
+| NFR-01 | Usability | Defaults, inline validation, confirm delete | `pages/*`, UI smoke tests, manual checklist | 6 | Planned |
+| NFR-02 | Maintainability | Layering rules in AGENTS.md §3 | package structure; layering check | 0–8 | Planned |
+| NFR-03 | Modularity | One service per concern | `finance/services/*` | 2–5 | Planned |
+| NFR-04 | Reliability | Central validation, boundary tests | `domain/money.py`, `domain/periods.py`, unit tests | 1–4 | Planned |
+| NFR-05 | Data integrity | FKs, CHECKs, unique indexes, DB transactions | `db/schema.sql`, schema + rollback tests | 1, 2 | Planned |
+| NFR-06 | Portability | README clean-machine steps | `README.md`, fresh-clone audit | 8 | Planned |
+| NFR-07 | Traceability | This file | `docs/TRACEABILITY.md` | 0–8 | Planned |
+| NFR-08 | Privacy | `user_id` filters, `NotFoundError`, scoped export | ownership tests in every service | 1–5 | Planned |
+
+## Business rules
+
+| Rule | Module | Test case(s) | Status |
+|---|---|---|---|
+| BR-01 Amount | `domain/money.py` | _filled by Codex_ | Planned |
+| BR-02 Dates | `domain/periods.py` | _filled by Codex_ | Planned |
+| BR-03 Type match | `services/transaction_service.py` | _filled by Codex_ | Planned |
+| BR-04/05 Categories | `services/category_service.py` | _filled by Codex_ | Planned |
+| BR-06 Ownership | all repositories/services | _filled by Codex_ | Planned |
+| BR-07 Periods | `domain/periods.py` | _filled by Codex_ | Planned |
+| BR-08 Summary | `domain/summary_calc.py` | _filled by Codex_ | Planned |
+| BR-09 Budgets | `services/budget_service.py` | _filled by Codex_ | Planned |
+| BR-10 Utilization | `domain/budget_calc.py` | _filled by Codex_ | Planned |
+| BR-11 Savings progress | `domain/budget_calc.py` | _filled by Codex_ | Planned |
+| BR-12 Analytics | `services/analytics_service.py` | _filled by Codex_ | Planned |
+| BR-13 Export | `services/report_service.py` | _filled by Codex_ | Planned |
+| BR-15 Accounts | `services/auth_service.py` | _filled by Codex_ | Planned |
+| BR-16 JWT | `security/jwt_tokens.py` | _filled by Codex_ | Planned |
