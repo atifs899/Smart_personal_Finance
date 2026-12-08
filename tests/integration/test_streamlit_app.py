@@ -35,6 +35,11 @@ def test_register_then_login_sets_session_token() -> None:
     assert "token" in app.session_state
     assert isinstance(app.session_state["token"], str)
     assert set(app.session_state).issuperset({"token"})
+    app.button(key="logout").click().run()
+
+    assert not app.exception
+    assert "token" not in app.session_state
+    assert [tab.label for tab in app.tabs] == ["Login", "Register"]
 
 
 @pytest.mark.parametrize("page_file", PAGE_FILES, ids=lambda path: path.name)
